@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>فراولة 🍓🙈</title>
+  <style>
+    :root {
+      --bg: #fff5f7;
+      --card: #ffffff;
+      --ink: #2b1920;
+      --muted: #7c5c66;
+      --accent: #e11d48;
+      --accent-soft: #ffe4e6;
+      --mine: #ffe4e6;
+      --other: #ffffff;
+      --border: #f3c6cf;
+      --blue: #0ea5e9;
+      --pattern-opacity: 0.14;
+      --bg-image-url: none;
+      --bg-overlay: rgba(255, 245, 247, 0.72);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      touch-action: manipulation;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(225, 29, 72, 0.08) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .photo-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+    }
+    .photo-bg.active { display: block; }
+    .photo-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--bg-overlay);
+    }
+
+    .strawberry-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--pattern-opacity);
+      font-size: 28px;
+      line-height: 64px;
+      letter-spacing: 28px;
+      word-break: break-all;
+      overflow: hidden;
+      z-index: 0;
+      transition: opacity 0.25s ease;
+    }
+    .strawberry-bg.hidden { display: none; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lock-screen {
+      margin: auto;
+      width: calc(100% - 32px);
+      max-width: 390px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 14px 36px rgba(225, 29, 72, 0.12);
+      text-align: center;
+    }
+
+    .lock-screen h1 { margin: 0 0 8px; font-size: 26px; color: var(--accent); }
+    .lock-screen p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+
+    .lock-form { display: flex; flex-direction: column; gap: 12px; }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .input:focus { border-color: var(--accent); }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-gift-active {
+      background: #be123c;
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22);
+    }
+
+    .error-msg {
+      min-height: 20px;
+      color: #be123c;
+      font-size: 13px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    .shake { animation: shake 0.28s ease; }
+
+    .chat-shell { display: none; flex-direction: column; flex: 1; min-height: 100dvh; }
+    .chat-shell.active { display: flex; }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand { font-weight: 800; font-size: 18px; color: var(--accent); }
+    .user-badge {
+      font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--ink);
+    }
+
+    .messages {
+      flex: 1;
+      padding: 16px 14px calc(110px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; }
+    .msg-row.mine { align-self: flex-start; }
+    .msg-row.other { align-self: flex-end; }
+
+    .bubble {
+      position: relative;
+      padding: 11px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--other);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      box-shadow: 0 4px 14px rgba(43, 25, 32, 0.05);
+    }
+
+    .msg-row.mine .bubble { background: var(--mine); }
+
+    .bubble.gift-sealed {
+      background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+      border: 1.5px dashed var(--accent);
+    }
+
+    .reply-quote {
+      background: rgba(225, 29, 72, 0.08);
+      border-right: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 5px 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .reply-quote strong {
+      display: block;
+      color: var(--accent);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+    .reply-quote span {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .msg-text { font-size: 15px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+
+    .meta {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .ticks { font-weight: 700; color: #94a3b8; }
+    .ticks.read { color: var(--blue); }
+
+    .composer-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      z-index: 25;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-preview {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .reply-preview.active { display: flex; }
+    .reply-preview-info { min-width: 0; flex: 1; }
+    .reply-preview-info strong { display: block; font-size: 12px; color: var(--accent); }
+    .reply-preview-info span {
+      display: block;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reply-cancel {
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .composer { display: flex; gap: 8px; align-items: center; }
+
+    .composer .input {
+      padding: 11px 14px;
+      font-size: 16px;
+      border-radius: 999px;
+    }
+
+    .send-circle {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .context-menu {
+      position: fixed;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      min-width: 140px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+    .context-menu.open { display: flex; }
+
+    .context-menu button {
+      border: none;
+      background: var(--card);
+      padding: 11px 14px;
+      text-align: right;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .context-menu button:hover { background: var(--accent-soft); }
+    .context-menu button.danger { color: #be123c; font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(24, 10, 15, 0.45);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    .theme-option {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .theme-option.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.2);
+    }
+    .theme-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.12);
+      flex-shrink: 0;
+    }
+
+    .custom-bg-box {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .photo-preview {
+      width: 100%;
+      height: 110px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-size: cover;
+      background-position: center;
+      display: none;
+    }
+    .photo-preview.active { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #2b1920;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      transition: 0.2s ease;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .burst {
+      position: fixed;
+      pointer-events: none;
+      font-size: 24px;
+      z-index: 90;
+      animation: floatUp 1.1s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-110px) scale(1.35); }
+    }
+  </style>
+</head>
+<body>
+  <div class="photo-bg" id="photoBg" aria-hidden="true"></div>
+  <div class="strawberry-bg" id="patternBg" aria-hidden="true">🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓 🍓</div>
+
+  <main class="app">
+    <section class="lock-screen" id="lockScreen">
+      <h1>فراولة 🍓🙈</h1>
+      <p>اكتب اسمك للدخول</p>
+      <form class="lock-form" id="loginForm">
+        <input class="input" id="loginInput" type="text" placeholder="اسم الدخول..." autocomplete="off" required />
+        <button class="btn" id="loginBtn" type="submit">دخول</button>
+      </form>
+      <div class="error-msg" id="loginError"></div>
+    </section>
+
+    <section class="chat-shell" id="chatShell">
+      <header class="top-bar">
+        <div class="top-row">
+          <div class="brand">فراولة 🍓🙈</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="user-badge" id="userBadge"></span>
+            <button class="btn btn-ghost" id="bgBtn" type="button" style="padding:7px 10px;font-size:13px;">🎨 الخلفية</button>
+            <button class="btn btn-ghost" id="logoutBtn" type="button" style="padding:7px 10px;font-size:13px;">خروج</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="messages" id="messagesList"></div>
+
+      <div class="composer-wrap">
+        <div class="reply-preview" id="replyPreview">
+          <div class="reply-preview-info">
+            <strong id="replyPreviewSender"></strong>
+            <span id="replyPreviewText"></span>
+          </div>
+          <button type="button" class="reply-cancel" id="replyCancelBtn" title="إلغاء الرد">×</button>
+        </div>
+        <form class="composer" id="sendForm">
+          <button class="btn btn-ghost" id="giftToggleBtn" type="button" title="إرسال كهدية" style="padding:10px 12px;border-radius:999px;">🎁</button>
+          <input class="input" id="msgInput" type="text" placeholder="اكتب رسالتك..." autocomplete="off" />
+          <button class="btn send-circle" id="sendBtn" type="submit" title="إرسال">➤</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="context-menu" id="contextMenu" role="menu">
+    <button type="button" id="ctxReply">رد</button>
+    <button type="button" id="ctxCopy">نسخ</button>
+    <button type="button" id="ctxEdit">تعديل</button>
+    <button type="button" id="ctxDelete" class="danger">حذف</button>
+  </div>
+
+  <div class="modal-backdrop" id="bgModal">
+    <div class="modal">
+      <h3>تغيير خلفية المحادثة</h3>
+      <div class="theme-grid" id="themeGrid"></div>
+
+      <div class="custom-bg-box">
+        <label style="font-weight:700;">صورة من الاستوديو:</label>
+        <input type="file" id="galleryPhotoInput" accept="image/*" style="display:none;" />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" type="button" id="pickGalleryBtn" style="padding:9px 12px;font-size:13px;">📷 اختر صورة من الاستوديو</button>
+          <button class="btn btn-ghost" type="button" id="removePhotoBtn" style="padding:9px 12px;font-size:13px;">إزالة الصورة</button>
+        </div>
+        <div class="photo-preview" id="photoPreview"></div>
+        <label for="dimRange" style="font-weight:700;">شفافية الطبقة فوق الصورة:</label>
+        <input type="range" id="dimRange" min="0.2" max="0.9" step="0.05" value="0.72" />
+      </div>
+
+      <div class="custom-bg-box">
+        <label for="customColorInput" style="font-weight:700;">لون مخصص:</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="color" id="customColorInput" value="#fff5f7" style="width:46px;height:38px;border:none;background:none;cursor:pointer;" />
+          <button class="btn btn-ghost" type="button" id="applyCustomColor" style="padding:8px 12px;font-size:13px;">تطبيق اللون</button>
+        </div>
+        <label for="customPatternInput" style="font-weight:700;margin-top:4px;">رمز الخلفية المتكرر:</label>
+        <input class="input" id="customPatternInput" type="text" maxlength="4" placeholder="مثال: 🍓 أو 💖 أو ✨" style="padding:8px 10px;font-size:14px;" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="bgReset">افتراضي</button>
+        <button class="btn" type="button" id="bgClose">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>تعديل الرسالة</h3>
+      <input class="input" id="editInput" type="text" placeholder="اكتب التعديل هنا..." />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="editCancel">إلغاء</button>
+        <button class="btn" type="button" id="editSave">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <h3>تأكيد الحذف</h3>
+      <p style="margin:0;color:var(--muted);font-size:14px;">هل تريد حذف هذه الرسالة نهائياً؟</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" id="deleteCancel">إلغاء</button>
+        <button class="btn" type="button" id="deleteConfirm" style="background:#be123c;">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "strawberry_chat_messages_v1";
+    const BG_KEY = "strawberry_chat_bg_v3";
+    const CHANNEL_NAME = "strawberry_chat_channel_v1";
+    const bc = ("BroadcastChannel" in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    const THEMES = {
+      strawberry: {
+        name: "فراولة وردي 🍓", swatch: "#ffe4e6", bg: "#fff5f7", card: "#ffffff",
+        ink: "#2b1920", muted: "#7c5c66", accent: "#e11d48", accentSoft: "#ffe4e6",
+        mine: "#ffe4e6", other: "#ffffff", border: "#f3c6cf", emoji: "🍓", opacity: "0.14"
+      },
+      peach: {
+        name: "خوخي دافئ 🍑", swatch: "#ffedd5", bg: "#fff7ed", card: "#ffffff",
+        ink: "#331d12", muted: "#8a5a44", accent: "#ea580c", accentSoft: "#ffedd5",
+        mine: "#ffedd5", other: "#ffffff", border: "#fed7aa", emoji: "💖", opacity: "0.12"
+      },
+      lavender: {
+        name: "لافندر هادئ 🌸", swatch: "#f3e8ff", bg: "#faf5ff", card: "#ffffff",
+        ink: "#29183a", muted: "#765894", accent: "#9333ea", accentSoft: "#f3e8ff",
+        mine: "#f3e8ff", other: "#ffffff", border: "#e9d5ff", emoji: "🌸", opacity: "0.12"
+      },
+      night: {
+        name: "ليلي أنيق 🌙", swatch: "#1f1624", bg: "#140e18", card: "#221829",
+        ink: "#f8eefc", muted: "#c4b0d1", accent: "#fb7185", accentSoft: "#3b1d2e",
+        mine: "#4c1d33", other: "#2a1e33", border: "#473154", emoji: "✨", opacity: "0.16"
+      }
+    };
+
+    let currentUser = null;
+    let giftMode = false;
+    let messages = loadMessages();
+    let bgConfig = loadBgConfig();
+    let selectedMsgId = null;
+    let replyToMsg = null;
+
+    const lockScreen = document.getElementById("lockScreen");
+    const chatShell = document.getElementById("chatShell");
+    const loginForm = document.getElementById("loginForm");
+    const loginInput = document.getElementById("loginInput");
+    const loginError = document.getElementById("loginError");
+    const userBadge = document.getElementById("userBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const giftToggleBtn = document.getElementById("giftToggleBtn");
+    const sendForm = document.getElementById("sendForm");
+    const msgInput = document.getElementById("msgInput");
+    const messagesList = document.getElementById("messagesList");
+    const replyPreview = document.getElementById("replyPreview");
+    const replyPreviewSender = document.getElementById("replyPreviewSender");
+    const replyPreviewText = document.getElementById("replyPreviewText");
+    const replyCancelBtn = document.getElementById("replyCancelBtn");
+    const contextMenu = document.getElementById("contextMenu");
+    const bgModal = document.getElementById("bgModal");
+    const themeGrid = document.getElementById("themeGrid");
+    const galleryPhotoInput = document.getElementById("galleryPhotoInput");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoBg = document.getElementById("photoBg");
+    const dimRange = document.getElementById("dimRange");
+    const customColorInput = document.getElementById("customColorInput");
+    const customPatternInput = document.getElementById("customPatternInput");
+    const patternBg = document.getElementById("patternBg");
+    const editModal = document.getElementById("editModal");
+    const editInput = document.getElementById("editInput");
+    const deleteModal = document.getElementById("deleteModal");
+    const toastEl = document.getElementById("toast");
+
+    function normalizeAr(str) {
+      return (str || "")
+        .trim()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/\s+/g, "");
+    }
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    function scrollToBottom(smooth = true) {
+      requestAnimationFrame(() => {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: smooth ? "smooth" : "auto"
+        });
+      });
+    }
+
+    function clearReply() {
+      replyToMsg = null;
+      replyPreview.classList.remove("active");
+      replyPreviewSender.textContent = "";
+      replyPreviewText.textContent = "";
+    }
+
+    function loadMessages() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMessages(broadcast = true, syncRemote = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+      lastFbSignature = JSON.stringify(messages);
+      if (broadcast && bc) bc.postMessage({ type: "sync", messages });
+      if (syncRemote) fbPushMessages(messages);
+    }
+
+    function loadBgConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(BG_KEY) || "null") || { theme: "strawberry", overlayOpacity: 0.72 };
+      } catch {
+        return { theme: "strawberry", overlayOpacity: 0.72 };
+      }
+    }
+
+    function hexToRgb(hex) {
+      const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+      if (!m) return "255, 245, 247";
+      return `${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}`;
+    }
+
+    function applyBgConfig(cfg, broadcast = true, syncRemote = true) {
+      bgConfig = { overlayOpacity: 0.72, ...cfg };
+      const base = THEMES[bgConfig.theme] || THEMES.strawberry;
+      const root = document.documentElement;
+      const bgColor = bgConfig.customBg || base.bg;
+
+      root.style.setProperty("--bg", bgColor);
+      root.style.setProperty("--card", base.card);
+      root.style.setProperty("--ink", base.ink);
+      root.style.setProperty("--muted", base.muted);
+      root.style.setProperty("--accent", base.accent);
+      root.style.setProperty("--accent-soft", base.accentSoft);
+      root.style.setProperty("--mine", base.mine);
+      root.style.setProperty("--other", base.other);
+      root.style.setProperty("--border", base.border);
+      root.style.setProperty("--pattern-opacity", base.opacity);
+
+      const overlayAlpha = Number(bgConfig.overlayOpacity ?? 0.72);
+      root.style.setProperty("--bg-overlay", `rgba(${hexToRgb(bgColor)}, ${overlayAlpha})`);
+      dimRange.value = overlayAlpha;
+
+      if (bgConfig.photoData) {
+        photoBg.style.backgroundImage = `url("${bgConfig.photoData}")`;
+        photoBg.classList.add("active");
+        photoPreview.style.backgroundImage = `url("${bgConfig.photoData}")`;
+        photoPreview.classList.add("active");
+        patternBg.classList.add("hidden");
+      } else {
+        photoBg.classList.remove("active");
+        photoBg.style.backgroundImage = "none";
+        photoPreview.classList.remove("active");
+        photoPreview.style.backgroundImage = "none";
+        patternBg.classList.remove("hidden");
+      }
+
+      const emoji = (bgConfig.emoji || base.emoji || "🍓").trim();
+      patternBg.textContent = (emoji + " ").repeat(60).trim();
+      customColorInput.value = /^#[0-9a-fA-F]{6}$/.test(bgColor) ? bgColor : "#fff5f7";
+      customPatternInput.value = bgConfig.emoji || "";
+
+      try {
+        localStorage.setItem(BG_KEY, JSON.stringify(bgConfig));
+      } catch {
+        showToast("الصورة كبيرة جداً للحفظ التلقائي، لكنها مفعّلة حالياً");
+      }
+      if (broadcast && bc) bc.postMessage({ type: "bg", bgConfig });
+      if (syncRemote) fbPushBg(bgConfig);
+      renderThemeGrid();
+    }
+
+    function renderThemeGrid() {
+      themeGrid.innerHTML = "";
+      Object.entries(THEMES).forEach(([key, t]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-option" + (bgConfig.theme === key && !bgConfig.customBg && !bgConfig.photoData ? " active" : "");
+        btn.innerHTML = `<span class="theme-swatch" style="background:${t.swatch}"></span><span>${t.name}</span>`;
+        btn.addEventListener("click", () => {
+          applyBgConfig({ theme: key, overlayOpacity: bgConfig.overlayOpacity });
+          showToast("تم تغيير الخلفية");
+        });
+        themeGrid.appendChild(btn);
+      });
+    }
+
+    function markIncomingAsRead() {
+      if (!currentUser) return;
+      let changed = false;
+      messages.forEach(m => {
+        if (m.sender !== currentUser && !m.read) {
+          m.read = true;
+          changed = true;
+        }
+      });
+      if (changed) saveMessages(true);
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function spawnBurst(x, y) {
+      const icons = ["🍓", "💖", "🎁", "✨"];
+      for (let i = 0; i < 8; i++) {
+        const el = document.createElement("div");
+        el.className = "burst";
+        el.textContent = icons[i % icons.length];
+        el.style.left = (x + (Math.random() * 90 - 45)) + "px";
+        el.style.top = (y + (Math.random() * 30 - 15)) + "px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+    }
+
+    function renderMessages(shouldScroll = false) {
+      markIncomingAsRead();
+      messagesList.innerHTML = "";
+
+      messages.forEach(m => {
+        const isMine = m.sender === currentUser;
+        const row = document.createElement("div");
+        row.className = "msg-row " + (isMine ? "mine" : "other");
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        if (m.replyTo && m.replyTo.text) {
+          const quote = document.createElement("div");
+          quote.className = "reply-quote";
+          const qSender = document.createElement("strong");
+          qSender.textContent = m.replyTo.sender || "";
+          const qText = document.createElement("span");
+          qText.textContent = m.replyTo.text;
+          quote.appendChild(qSender);
+          quote.appendChild(qText);
+          bubble.appendChild(quote);
+        }
+
+        const isSealedGift = m.isGift && !m.opened;
+        if (isSealedGift) {
+          bubble.classList.add("gift-sealed");
+          const giftBody = document.createElement("div");
+          giftBody.innerHTML = `
+            <div class="msg-text">🎁 لديك هدية خاصة!</div>
+            <button type="button" class="btn open-gift-btn" style="margin-top:8px;width:100%;padding:8px 12px;font-size:14px;">افتح</button>
+          `;
+          giftBody.querySelector(".open-gift-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            m.opened = true;
+            saveMessages(true);
+            spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2);
+            renderMessages(false);
+          });
+          bubble.appendChild(giftBody);
+        } else {
+          const prefix = m.isGift ? "🎁 " : "";
+          const txtEl = document.createElement("div");
+          txtEl.className = "msg-text";
+          txtEl.textContent = prefix + m.text;
+          bubble.appendChild(txtEl);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        if (m.edited) {
+          const ed = document.createElement("span");
+          ed.textContent = "تم التعديل";
+          meta.appendChild(ed);
+        }
+        const tm = document.createElement("span");
+        tm.textContent = formatTime(m.time);
+        meta.appendChild(tm);
+
+        if (isMine) {
+          const ticks = document.createElement("span");
+          ticks.className = "ticks" + (m.read ? " read" : "");
+          ticks.textContent = m.read ? "✓✓" : "✓";
+          meta.appendChild(ticks);
+        }
+        bubble.appendChild(meta);
+
+        let pressTimer = null;
+        const openMenu = (x, y) => {
+          selectedMsgId = m.id;
+          contextMenu.style.left = Math.min(window.innerWidth - 160, Math.max(12, x)) + "px";
+          contextMenu.style.top = Math.min(window.innerHeight - 180, Math.max(12, y)) + "px";
+          contextMenu.classList.add("open");
+        };
+
+        bubble.addEventListener("pointerdown", (e) => {
+          if (e.button === 2) return;
+          pressTimer = setTimeout(() => openMenu(e.clientX, e.clientY), 500);
+        });
+        bubble.addEventListener("pointerup", () => clearTimeout(pressTimer));
+        bubble.addEventListener("pointercancel", () => clearTimeout(pressTimer));
+        bubble.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          openMenu(e.clientX, e.clientY);
+        });
+
+        row.appendChild(bubble);
+        messagesList.appendChild(row);
+      });
+
+      if (shouldScroll) scrollToBottom(true);
+    }
+
+    function enterChat(user) {
+      currentUser = user;
+      userBadge.textContent = "مرحباً " + user;
+      lockScreen.style.display = "none";
+      chatShell.classList.add("active");
+      loginError.textContent = "";
+      renderMessages(false);
+      scrollToBottom(false);
+      startFirebaseSync();
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const norm = normalizeAr(loginInput.value);
+      if (norm === normalizeAr("سيداحمد")) {
+        enterChat("سيداحمد");
+      } else if (norm === normalizeAr("هدى")) {
+        enterChat("هدى");
+      } else {
+        loginError.textContent = "الاسم غير صحيح";
+        lockScreen.classList.remove("shake");
+        void lockScreen.offsetWidth;
+        lockScreen.classList.add("shake");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      currentUser = null;
+      clearReply();
+      loginInput.value = "";
+      chatShell.classList.remove("active");
+      lockScreen.style.display = "block";
+    });
+
+    document.getElementById("bgBtn").addEventListener("click", () => {
+      renderThemeGrid();
+      bgModal.classList.add("open");
+    });
+
+    document.getElementById("pickGalleryBtn").addEventListener("click", () => galleryPhotoInput.click());
+
+    galleryPhotoInput.addEventListener("change", () => {
+      const file = galleryPhotoInput.files && galleryPhotoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        applyBgConfig({ ...bgConfig, photoData: reader.result });
+        showToast("تم تعيين صورة الاستوديو كخلفية");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("removePhotoBtn").addEventListener("click", () => {
+      const { photoData, ...rest } = bgConfig;
+      galleryPhotoInput.value = "";
+      applyBgConfig(rest);
+      showToast("تمت إزالة صورة الخلفية");
+    });
+
+    dimRange.addEventListener("input", () => {
+      applyBgConfig({ ...bgConfig, overlayOpacity: Number(dimRange.value) }, false, true);
+    });
+
+    document.getElementById("applyCustomColor").addEventListener("click", () => {
+      applyBgConfig({ ...bgConfig, customBg: customColorInput.value });
+      showToast("تم تطبيق اللون المخصص");
+    });
+
+    customPatternInput.addEventListener("change", () => {
+      const val = customPatternInput.value.trim();
+      applyBgConfig({ ...bgConfig, emoji: val || undefined });
+      showToast("تم تحديث رمز الخلفية");
+    });
+
+    document.getElementById("bgReset").addEventListener("click", () => {
+      galleryPhotoInput.value = "";
+      applyBgConfig({ theme: "strawberry", overlayOpacity: 0.72 });
+      showToast("تمت استعادة خلفية الفراولة");
+    });
+
+    document.getElementById("bgClose").addEventListener("click", () => bgModal.classList.remove("open"));
+
+    giftToggleBtn.addEventListener("click", () => {
+      giftMode = !giftMode;
+      giftToggleBtn.classList.toggle("btn-gift-active", giftMode);
+      showToast(giftMode ? "وضع الهدية مفعّل 🎁" : "تم إلغاء وضع الهدية");
+    });
+
+    replyCancelBtn.addEventListener("click", clearReply);
+
+    sendForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text || !currentUser) return;
+
+      const newMsg = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        sender: currentUser,
+        text,
+        time: Date.now(),
+        read: false,
+        edited: false,
+        isGift: giftMode,
+        opened: false
+      };
+
+      if (replyToMsg) {
+        newMsg.replyTo = {
+          id: replyToMsg.id,
+          sender: replyToMsg.sender,
+          text: replyToMsg.isGift && !replyToMsg.opened ? "🎁 هدية خاصة" : replyToMsg.text
+        };
+      }
+
+      messages.push(newMsg);
+      msgInput.value = "";
+      giftMode = false;
+      giftToggleBtn.classList.remove("btn-gift-active");
+      clearReply();
+      saveMessages(true);
+      renderMessages(true);
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (!contextMenu.contains(e.target)) contextMenu.classList.remove("open");
+    });
+
+    document.getElementById("ctxReply").addEventListener("click", () => {
+      const m = messages.find(x => x.id === selectedMsgId);
+      contextMenu.classList.remove("open");
+      if (!m) return;
+      replyToMsg = m;
+      replyPreviewSender.textContent = "الرد على " + m.sender;
+      replyPreviewText.textContent = m.isGift && !m.opened ? "🎁 هدية خاصة" : m.text;
+      replyPreview.classList.add("active");
+      msgInput.focus();
+    });
+
+    document.getElementById("ctxCopy").addEventListener("click", async () => {
+      const m = messages.find(x => x.id === selectedMsgId);
+      contextMenu.classList.remove("open");
+      if (!m) return;
+      try {
+        await navigator.clipboard.writeText(m.text);
+        showToast("تم النسخ");
+      } catch {
+        showToast("تعذر النسخ");
+      }
+    });
+
+    document.getElementById("ctxEdit").addEventListener("click", () => {
+      const m = messages.find(x => x.id === selectedMsgId);
+      contextMenu.classList.remove("open");
+      if (!m) return;
+      editInput.value = m.text;
+      editModal.classList.add("open");
+    });
+
+    document.getElementById("editCancel").addEventListener("click", () => editModal.classList.remove("open"));
+    document.getElementById("editSave").addEventListener("click", () => {
+      const m = messages.find(x => x.id === selectedMsgId);
+      const val = editInput.value.trim();
+      if (m && val) {
+        m.text = val;
+        m.edited = true;
+        saveMessages(true);
+        renderMessages(false);
+        showToast("تم التعديل");
+      }
+      editModal.classList.remove("open");
+    });
+
+    document.getElementById("ctxDelete").addEventListener("click", () => {
+      contextMenu.classList.remove("open");
+      deleteModal.classList.add("open");
+    });
+
+    document.getElementById("deleteCancel").addEventListener("click", () => deleteModal.classList.remove("open"));
+    document.getElementById("deleteConfirm").addEventListener("click", () => {
+      messages = messages.filter(x => x.id !== selectedMsgId);
+      saveMessages(true);
+      renderMessages(false);
+      deleteModal.classList.remove("open");
+      showToast("تم الحذف");
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        const prevLen = messages.length;
+        messages = loadMessages();
+        if (currentUser) renderMessages(messages.length > prevLen);
+      } else if (e.key === BG_KEY) {
+        applyBgConfig(loadBgConfig(), false);
+      }
+    });
+
+    if (bc) {
+      bc.onmessage = (ev) => {
+        if (ev.data?.type === "sync") {
+          const prevLen = messages.length;
+          messages = ev.data.messages || [];
+          if (currentUser) renderMessages(messages.length > prevLen);
+        } else if (ev.data?.type === "bg" && ev.data.bgConfig) {
+          applyBgConfig(ev.data.bgConfig, false);
+        }
+      };
+    }
+
+    (function setupViewportGuard() {
+      const resetScale = () => {
+        if (window.visualViewport && window.visualViewport.scale > 1.01) {
+          window.scrollTo(0, 0);
+        }
+      };
+      document.addEventListener("focusout", () => setTimeout(resetScale, 120));
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", resetScale);
+    })();
+
+    // === إعدادات Firebase Realtime Database (مشروع farawle-5106d) ===
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDq2F3t91_oYyIIBgbgzDHhdkvmYxbj8R4",
+      authDomain: "farawle-5106d.firebaseapp.com",
+      databaseURL: "https://farawle-5106d-default-rtdb.firebaseio.com",
+      projectId: "farawle-5106d",
+      storageBucket: "farawle-5106d.firebasestorage.app",
+      messagingSenderId: "382459833379",
+      appId: "1:382459833379:web:f580056f7bc82566961596",
+      measurementId: "G-DSG4W5R1FT"
+    };
+    const ROOM_MESSAGES_PATH = "rooms/farawla/messages";
+    const ROOM_BG_PATH = "rooms/farawla/bg";
+
+    function isFirebaseConfigured() {
+      return Boolean(FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.apiKey);
+    }
+
+    function fbUrl(path) {
+      const base = FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
+      return `${base}/${path}.json`;
+    }
+
+    let fbPollTimer = null;
+    let lastFbSignature = "";
+    let lastBgSignature = "";
+
+    async function fbPushMessages(list) {
+      if (!isFirebaseConfigured()) return;
+      try {
+        await fetch(fbUrl(ROOM_MESSAGES_PATH), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(list)
+        });
+      } catch (e) {
+        console.warn("Firebase messages sync failed:", e);
+      }
+    }
+
+    async function fbPushBg(cfg) {
+      if (!isFirebaseConfigured()) return;
+      const { photoData, ...shareableCfg } = cfg || {};
+      try {
+        await fetch(fbUrl(ROOM_BG_PATH), {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(shareableCfg)
+        });
+      } catch (e) {
+        console.warn("Firebase bg sync failed:", e);
+      }
+    }
+
+    async function fbPullOnce() {
+      if (!isFirebaseConfigured()) return;
+      try {
+        const [msgRes, bgRes] = await Promise.all([
+          fetch(fbUrl(ROOM_MESSAGES_PATH), { cache: "no-store" }),
+          fetch(fbUrl(ROOM_BG_PATH), { cache: "no-store" })
+        ]);
+        if (msgRes.ok) {
+          const remoteMsgs = await msgRes.json();
+          const arr = Array.isArray(remoteMsgs)
+            ? remoteMsgs
+            : (remoteMsgs && typeof remoteMsgs === "object" ? Object.values(remoteMsgs) : []);
+          const sig = JSON.stringify(arr);
+          if (sig !== lastFbSignature) {
+            const hadMore = arr.length > messages.length;
+            lastFbSignature = sig;
+            messages = arr;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+            if (currentUser) renderMessages(hadMore);
+          }
+        }
+        if (bgRes.ok) {
+          const remoteBg = await bgRes.json();
+          if (remoteBg && typeof remoteBg === "object") {
+            const sigBg = JSON.stringify(remoteBg);
+            if (sigBg !== lastBgSignature) {
+              lastBgSignature = sigBg;
+              const merged = { ...loadBgConfig(), ...remoteBg };
+              applyBgConfig(merged, false, false);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Firebase pull failed:", e);
+      }
+    }
+
+    function startFirebaseSync() {
+      if (!isFirebaseConfigured()) return;
+      fbPullOnce();
+      clearInterval(fbPollTimer);
+      fbPollTimer = setInterval(fbPullOnce, 1800);
+    }
+
+    applyBgConfig(bgConfig, false, false);
+    if (isFirebaseConfigured()) startFirebaseSync();
+  </script>
+</body>
+</html>
